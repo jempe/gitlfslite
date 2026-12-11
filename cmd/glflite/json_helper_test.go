@@ -43,6 +43,24 @@ func TestReadWriteJSONFile(t *testing.T) {
 	}
 }
 
+func TestHasGLFLiteFile(t *testing.T) {
+	root := newTestRepo(t, "")
+	chdir(t, t.TempDir())
+	app := newTestApp(root)
+
+	writeTestFile(t, root, "media/video.mp4.gpg", "encrypted")
+	writeTestFile(t, root, "media/video.mp4.glflite", "{}")
+	writeTestFile(t, root, "media/other.mp4.gpg", "encrypted")
+
+	if !app.hasGLFLiteFile("media/video.mp4") {
+		t.Error("hasGLFLiteFile should be true when the sidecar exists")
+	}
+
+	if app.hasGLFLiteFile("media/other.mp4") {
+		t.Error("hasGLFLiteFile should be false when the sidecar is missing")
+	}
+}
+
 func TestReadJSONFileInvalid(t *testing.T) {
 	root := newTestRepo(t, "")
 	writeTestFile(t, root, "video.mp4.glflite", "not json")

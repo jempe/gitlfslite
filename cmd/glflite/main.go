@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	version            = "2.0.2"
+	version            = "2.0.3"
 	colorRed           = "\033[31m"
 	colorGreen         = "\033[32m"
 	colorReset         = "\033[0m"
@@ -25,7 +25,7 @@ const (
 )
 
 //What's new
-// Find moved files when updating and prompt to move them to the new location
+// Only decrypt files that have .glflite sidecar
 
 type config struct {
 	rootFolder string
@@ -106,7 +106,7 @@ func main() {
 		fmt.Println("  		encrypt")
 		fmt.Println("    		Encrypts all tracked files that don't have a .gpg encrypted file yet.")
 		fmt.Println("  		decrypt")
-		fmt.Println("    		Decrypts all .gpg files that don't have the original file yet.")
+		fmt.Println("    		Decrypts all .gpg files that have a .glflite file and don't have the original file yet.")
 		fmt.Println("  -file string")
 		fmt.Println("    	File to check or update. It can be a file or a folder.")
 		fmt.Println("  -force")
@@ -671,8 +671,17 @@ func main() {
 				continue
 			}
 
-			// Check if the original file already exists
+			// Only decrypt files tracked by a .glflite sidecar
 			originalFile := file.path[:len(file.path)-4]
+			if !app.hasGLFLiteFile(originalFile) {
+				if verbose {
+					fmt.Printf("Skipping %s because %s has no GLFLite file\n", file.path, originalFile)
+				}
+				filesSkipped++
+				continue
+			}
+
+			// Check if the original file already exists
 			originalFullPath := app.getFullPath(originalFile)
 			if fileExists(originalFullPath) {
 				if verbose {

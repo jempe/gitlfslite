@@ -21,6 +21,10 @@ func (app *application) getFullPath(filePath string) string {
 	return app.config.rootFolder + "/" + filePath
 }
 
+func (app *application) hasGLFLiteFile(filePath string) bool {
+	return fileExists(app.getFullPath(getGLFLiteFilePath(filePath)))
+}
+
 func (app *application) readJSONFile(filePath string) (fileData, error) {
 	var data fileData
 
