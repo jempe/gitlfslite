@@ -180,7 +180,8 @@ func main() {
 	// find all the present tracked files
 	for _, file := range files {
 		// Check if the file is excluded by the .gitignore file after the #GitLFSLite separator
-		if isFileExcluded(cfg.fileRules, file.path, file.isDirectory) {
+		// Directories are traversal entries, not files to hash or create sidecars for.
+		if !file.isDirectory && isFileExcluded(cfg.fileRules, file.path, file.isDirectory) {
 			app.trackedFiles[file.path] = trackedFile{
 				file:       file,
 				isPresent:  true,
@@ -191,7 +192,7 @@ func main() {
 
 	// find all the glflite files
 	for _, file := range files {
-		if isGLFLiteFile(file.path) {
+		if !file.isDirectory && isGLFLiteFile(file.path) {
 			trackedFileName := getTrackedFilePath(file.path)
 
 			if _, ok := app.trackedFiles[trackedFileName]; !ok {
